@@ -1,23 +1,13 @@
-# node_modules
 node_modules/
-
-# SQLite databases
 *.sqlite
 *.sqlite3
 *.db
 *.db3
-
-# Env files
 .env
 .env.local
-
-# IDEs and OS files
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Exclude specific files requested by the user
 test-scenarios.md
-.agents/
-AGENT.md
+

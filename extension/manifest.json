@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Phishing-Resistant Auth",
+  "version": "0.1.0",
+  "description": "Фишинг-устойчивая аутентификация на базе WebCrypto API и Domain Binding",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://localhost:3000/*"
+      ],
+      "js": [
+        "content-script.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Auth — Подтверждение"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,132 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 320px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  color: #e0e0e0;
+  background: #1e1e2e;
+}
+
+.hidden {
+  display: none;
+}
+
+#no-request {
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.status-text {
+  font-size: 15px;
+  color: #cdd6f4;
+  margin-bottom: 8px;
+}
+
+.hint {
+  font-size: 12px;
+  color: #6c7086;
+}
+
+#confirm-dialog {
+  padding: 20px;
+}
+
+h2 {
+  font-size: 16px;
+  color: #cdd6f4;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.info-block {
+  background: #181825;
+  border: 1px solid #313244;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+
+.info-row + .info-row {
+  border-top: 1px solid #313244;
+}
+
+.label {
+  color: #6c7086;
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.value {
+  color: #cdd6f4;
+  text-align: right;
+  word-break: break-all;
+}
+
+.mono {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #a6e3a1;
+}
+
+.warning {
+  font-size: 11px;
+  color: #f9e2af;
+  background: #1e1e2e;
+  border: 1px solid #f9e2af33;
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 16px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-reject {
+  background: #313244;
+  color: #cdd6f4;
+}
+
+.btn-reject:hover:not(:disabled) {
+  background: #45475a;
+}
+
+.btn-confirm {
+  background: #89b4fa;
+  color: #1e1e2e;
+}
+
+.btn-confirm:hover:not(:disabled) {
+  background: #74c7ec;
+}

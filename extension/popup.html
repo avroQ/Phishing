@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Подтверждение аутентификации</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="no-request">
+    <p class="status-text">Нет ожидающих запросов</p>
+    <p class="hint">Откройте тестовую страницу<br>https://localhost:3000/</p>
+  </div>
+
+  <div id="confirm-dialog" class="hidden">
+    <h2>Подтверждение входа</h2>
+    <div class="info-block">
+      <div class="info-row">
+        <span class="label">Сайт:</span>
+        <span id="domain-display" class="value">—</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Операция:</span>
+        <span class="value">Аутентификация</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Challenge:</span>
+        <span id="challenge-display" class="value mono">—</span>
+      </div>
+    </div>
+    <div class="warning">
+      Убедитесь, что домен сайта соответствует ожидаемому.
+      В случае расхождения — нажмите «Отмена».
+    </div>
+    <div class="buttons">
+      <button id="btn-reject" class="btn btn-reject">Отмена</button>
+      <button id="btn-confirm" class="btn btn-confirm">Подтвердить</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

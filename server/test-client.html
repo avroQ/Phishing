@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Тестовый клиент — Phishing-Resistant Auth</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #11111b;
+      color: #cdd6f4;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      font-size: 20px;
+      color: #89b4fa;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #6c7086;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 15px;
+      color: #f5c2e7;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary {
+      background: #89b4fa;
+      color: #1e1e2e;
+    }
+
+    .btn-primary:hover {
+      background: #74c7ec;
+    }
+
+    .btn-secondary {
+      background: #313244;
+      color: #cdd6f4;
+    }
+
+    .btn-secondary:hover {
+      background: #45475a;
+    }
+
+    .btn-danger {
+      background: #f38ba8;
+      color: #1e1e2e;
+    }
+
+    .btn-danger:hover {
+      background: #eba0ac;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .log {
+      background: #1e1e2e;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #a6e3a1;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .log .error {
+      color: #f38ba8;
+    }
+
+    .log .warn {
+      color: #f9e2af;
+    }
+
+    .log .info {
+      color: #89b4fa;
+    }
+
+    .log .success {
+      color: #a6e3a1;
+    }
+
+    .status {
+      font-size: 13px;
+      padding: 8px 0;
+    }
+
+    .status-ok {
+      color: #a6e3a1;
+    }
+
+    .status-fail {
+      color: #f38ba8;
+    }
+
+    .user-id-input {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .user-id-input label {
+      font-size: 13px;
+      color: #6c7086;
+    }
+
+    .user-id-input input {
+      background: #1e1e2e;
+      border: 1px solid #313244;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: #cdd6f4;
+      font-family: 'Courier New', monospace;
+      flex: 1;
+    }
+
+    .protocol-info {
+      font-size: 11px;
+      color: #585b70;
+      margin-top: 16px;
+      border-top: 1px solid #313244;
+      padding-top: 12px;
+    }
+
+    .protocol-info code {
+      color: #cba6f7;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Phishing-Resistant Auth</h1>
+  <p class="subtitle">Тестовый клиент — протокол Challenge-Response с Domain Binding (Ed25519 + HKDF)</p>
+
+  <div class="card">
+    <div class="user-id-input">
+      <label>User ID:</label>
+      <input type="text" id="user-id" value="test-user" placeholder="test-user">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. Регистрация ключа</h2>
+    <p style="font-size:13px;color:#6c7086;margin-bottom:12px;">
+      Генерирует мастер-ключ Ed25519 в расширении, деривирует доменный ключ через HKDF
+      и регистрирует доменный открытый ключ на сервере.
+    </p>
+    <button class="btn btn-primary" id="btn-register">Зарегистрировать ключ</button>
+    <div id="register-status" class="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Аутентификация</h2>
+    <p style="font-size:13px;color:#6c7086;margin-bottom:12px;">
+      Получает challenge от сервера, отправляет в расширение для подписи
+      доменным ключом (после подтверждения в popup), проверяет подпись на сервере.
+    </p>
+    <button class="btn btn-primary" id="btn-auth">Войти</button>
+    <button class="btn btn-secondary" id="btn-clear">Очистить лог</button>
+    <div id="auth-status" class="status"></div>
+    <div id="jwt-display"
+      style="display:none; margin-top:12px; background:#1e1e2e; border:1px solid #313244; border-radius:6px; padding:12px; font-family:'Courier New',monospace; font-size:11px; color:#a6e3a1; word-break:break-all;">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Лог операций</h2>
+    <div class="log" id="log"></div>
+    <div class="protocol-info">
+      <strong>Протокол:</strong> <code>M = challenge || ':' || origin || ':auth:' || timestamp</code><br>
+      <strong>Подпись:</strong> <code>Ed25519(domainKey, M)</code><br>
+      <strong>KDF:</strong> <code>HKDF-SHA256(masterSeed, SHA256(extId), domain+":auth", 32)</code>
+    </div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const userIdInput = document.getElementById('user-id');
+    const btnRegister = document.getElementById('btn-register');
+    const btnAuth = document.getElementById('btn-auth');
+    const btnClear = document.getElementById('btn-clear');
+    const registerStatus = document.getElementById('register-status');
+    const authStatus = document.getElementById('auth-status');
+    const jwtDisplay = document.getElementById('jwt-display');
+
+    // Храним зарегистрированный доменный публичный ключ
+    let registeredPublicKey = null;
+
+    function getUserId() {
+      return userIdInput.value.trim() || 'test-user';
+    }
+
+    function log(msg, klass) {
+      const time = new Date().toLocaleTimeString();
+      const cls = klass ? ' class="' + klass + '"' : '';
+      logEl.innerHTML += `<span${cls}>[${time}] ${msg}</span>\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    btnClear.addEventListener('click', () => { logEl.innerHTML = ''; });
+
+    // ---------------- Регистрация ----------------
+
+    btnRegister.addEventListener('click', async () => {
+      btnRegister.disabled = true;
+      registerStatus.textContent = '';
+      registerStatus.className = 'status';
+      const userId = getUserId();
+      log('Запрос генерации ключа в расширении (userId=' + userId + ')...', 'info');
+      log('Домен для привязки ключа: ' + window.location.origin, 'info');
+
+      document.addEventListener('domain-register-response', function handler(e) {
+        document.removeEventListener('domain-register-response', handler);
+        handleRegisterResponse(e.detail, userId);
+      });
+
+      // Передаём текущий origin для Domain-Bound Key Derivation
+      document.dispatchEvent(new CustomEvent('domain-register-request', {
+        detail: { domain: window.location.origin }
+      }));
+    });
+
+    async function handleRegisterResponse(data, userId) {
+      btnRegister.disabled = false;
+
+      if (data.error) {
+        log('Ошибка генерации ключа: ' + data.error, 'error');
+        registerStatus.textContent = 'Ошибка: ' + data.error;
+        registerStatus.className = 'status status-fail';
+        return;
+      }
+
+      const publicKey = data.publicKey;
+      log('Доменный открытый ключ получен (base64url): ' + publicKey.substring(0, 32) + '...', 'info');
+
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, publicKey }),
+        });
+        const body = await res.json();
+
+        if (res.ok) {
+          registeredPublicKey = publicKey;
+          log('Ключ зарегистрирован на сервере: ' + body.status, 'success');
+          registerStatus.textContent = 'Успешно! Статус: ' + body.status;
+          registerStatus.className = 'status status-ok';
+        } else {
+          log('Ошибка регистрации: ' + body.error, 'error');
+          registerStatus.textContent = 'Ошибка: ' + body.error;
+          registerStatus.className = 'status status-fail';
+        }
+      } catch (err) {
+        log('Сетевая ошибка: ' + err.message, 'error');
+        registerStatus.textContent = 'Ошибка соединения';
+        registerStatus.className = 'status status-fail';
+      }
+    }
+
+    // ---------------- Аутентификация ----------------
+
+    btnAuth.addEventListener('click', async () => {
+      if (!registeredPublicKey) {
+        log('Сначала зарегистрируйте ключ!', 'warn');
+        authStatus.textContent = 'Сначала выполните регистрацию';
+        authStatus.className = 'status status-fail';
+        return;
+      }
+
+      btnAuth.disabled = true;
+      authStatus.textContent = '';
+      authStatus.className = 'status';
+      jwtDisplay.style.display = 'none';
+      const userId = getUserId();
+      log('Запрос auth/init у сервера (userId=' + userId + ')...', 'info');
+
+      try {
+        // Шаг 1: Получаем challenge от сервера
+        const initRes = await fetch('/auth/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId }),
+        });
+        const initBody = await initRes.json();
+        if (!initRes.ok) {
+          log('Ошибка auth/init: ' + initBody.error, 'error');
+          btnAuth.disabled = false;
+          return;
+        }
+        const { challenge, domain, timestamp } = initBody;
+        log('Challenge получен: ' + challenge.substring(0, 16) + '...', 'info');
+        log('Domain: ' + domain + ', Timestamp: ' + timestamp, 'info');
+
+        // Шаг 2: Отправляем challenge в расширение для подписи
+        log('Отправка запроса на подпись в расширение...', 'info');
+        log('⚠ Откройте popup расширения и подтвердите операцию.', 'warn');
+
+        document.addEventListener('domain-auth-response', function handler(e) {
+          document.removeEventListener('domain-auth-response', handler);
+          handleAuthResponse(e.detail, userId);
+        });
+
+        document.dispatchEvent(new CustomEvent('domain-auth-request', {
+          detail: { challenge, domain, timestamp }
+        }));
+      } catch (err) {
+        log('Сетевая ошибка: ' + err.message, 'error');
+        btnAuth.disabled = false;
+      }
+    });
+
+    async function handleAuthResponse(data, userId) {
+      btnAuth.disabled = false;
+
+      if (data.error) {
+        log('Ошибка подписи: ' + data.error, 'error');
+        authStatus.textContent = 'Ошибка: ' + data.error;
+        authStatus.className = 'status status-fail';
+        return;
+      }
+
+      const { signature, publicKey } = data;
+      log('Подпись получена (base64url): ' + signature.substring(0, 32) + '...', 'info');
+      log('Доменный публичный ключ: ' + publicKey.substring(0, 32) + '...', 'info');
+
+      if (publicKey !== registeredPublicKey) {
+        log('ПРЕДУПРЕЖДЕНИЕ: ключ из расширения не совпадает с зарегистрированным!', 'warn');
+      }
+
+      try {
+        // Шаг 3: Отправляем подпись на сервер для верификации
+        const res = await fetch('/auth/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, signature, publicKey }),
+        });
+        const body = await res.json();
+
+        if (res.ok) {
+          log('✓ СЕРВЕР: подпись верифицирована. Аутентификация успешна!', 'success');
+          log('JWT получен: ' + body.token.substring(0, 50) + '...', 'success');
+          authStatus.textContent = 'Аутентификация успешна!';
+          authStatus.className = 'status status-ok';
+          jwtDisplay.style.display = 'block';
+          jwtDisplay.textContent = 'JWT: ' + body.token;
+        } else {
+          log('✗ СЕРВЕР: ошибка (' + res.status + ') — ' + body.error, 'error');
+          authStatus.textContent = res.status + ' — ' + body.error;
+          authStatus.className = 'status status-fail';
+        }
+      } catch (err) {
+        log('Сетевая ошибка: ' + err.message, 'error');
+        authStatus.textContent = 'Ошибка соединения с сервером';
+        authStatus.className = 'status status-fail';
+      }
+    }
+
+    log('Тестовый клиент загружен. Домен: ' + window.location.origin, 'info');
+    log('Ожидание расширения...', 'info');
+
+    // При загрузке страницы НЕ пытаемся автоматически загрузить ключ,
+    // т.к. при подходе Domain-Bound ключ деривируется при регистрации.
+    // Пользователь должен явно нажать "Зарегистрировать ключ".
+  </script>
+</body>
+
+</html>

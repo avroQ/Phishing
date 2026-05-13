@@ -225,7 +225,7 @@ async function deriveDomainKey(masterKeyRaw, domain) {
 }
 
 // Подпись сообщения доменным ключом.
-// Формат подписываемого сообщения (раздел 3.3.2, формула 7):
+// Формат подписываемого сообщения:
 //   M = challenge || ':' || normalizedOrigin || ':auth:' || timestamp
 // normalizedOrigin = new URL(domain).origin (схема + хост + порт)
 async function signChallenge(domainPrivateKey, challenge, domain, timestamp) {
@@ -236,7 +236,7 @@ async function signChallenge(domainPrivateKey, challenge, domain, timestamp) {
 }
 
 // ---------------- Обработчики сообщений chrome.runtime ----------------
-// ИСПРАВЛЕНО: используем sendResponse + return true для async-ответов.
+// Используем sendResponse + return true для async-ответов.
 // В Manifest V3 onMessage listener ДОЛЖЕН вернуть true для асинхронных ответов,
 // иначе канал закрывается до завершения Promise.
 

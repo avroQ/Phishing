@@ -3,6 +3,11 @@ node_modules/
 *.sqlite3
 *.db
 *.db3
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Env files
 .env
 .env.local
 .vscode/
@@ -10,4 +15,3 @@ node_modules/
 .DS_Store
 Thumbs.db
 test-scenarios.md
-
